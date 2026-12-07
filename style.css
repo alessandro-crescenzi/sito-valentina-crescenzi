@@ -14,6 +14,11 @@
   --focus-footer: #ffd54a;
   --warn-bg: #fff4e0;
   --warn-border: #e0a530;
+  --avviso-bg: #fff6e0;
+  --avviso-bar: #b86e00;
+  --avviso-accent: #7a4700;
+  --avviso-chip-bg: #7a4700;
+  --avviso-chip-text: #ffffff;
   --line: #dbe6e4;
   --line-strong: #cfdddb;
   --footer-bg: #12302e;
@@ -38,6 +43,11 @@
     --focus-footer: #ffd54a;
     --warn-bg: #2b2110;
     --warn-border: #c48a1c;
+    --avviso-bg: #2b2110;
+    --avviso-bar: #f0b84a;
+    --avviso-accent: #ffd27a;
+    --avviso-chip-bg: #ffd27a;
+    --avviso-chip-text: #2b1a00;
     --line: #26403c;
     --line-strong: #2d4a45;
     --footer-bg: #0a1211;
@@ -180,6 +190,75 @@ h2 { margin: 0 0 12px; font-size: 1.5rem; text-wrap: balance; }
   border-bottom: 1px solid var(--line-strong);
 }
 .hours th { font-weight: 600; padding-right: 16px; }
+
+/* Avviso «Variazioni di orario» (generato in index.html): contrasti AA in entrambi i temi. */
+.avviso {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 32px;
+  padding: 18px 20px;
+  background: var(--avviso-bg);
+  border: 1px solid var(--avviso-bar);
+  border-left: 8px solid var(--avviso-bar);
+  border-radius: var(--radius);
+}
+.avviso-icona { flex: none; margin-top: 2px; color: var(--avviso-accent); }
+.avviso-corpo { min-width: 0; }
+.avviso p { margin: 0 0 8px; }
+.avviso .avviso-titolo {
+  margin-bottom: 4px;
+  color: var(--avviso-accent);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.avviso-elenco { margin: 8px 0 12px; padding-left: 22px; }
+.avviso-elenco li { margin: 8px 0; padding-left: 4px; }
+.avviso-elenco li::marker { color: var(--avviso-accent); }
+.avviso-elenco time { font-weight: 700; }
+.avviso-orario {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 12px;
+  border-radius: 999px;
+  background: var(--avviso-chip-bg);
+  color: var(--avviso-chip-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.avviso .avviso-nota { margin-bottom: 0; font-size: .95rem; }
+
+/* Versione nell'hero: sopra il pulsante «Prenota», larga come il testo; compatta su mobile. */
+.avviso-hero { max-width: 36rem; margin: 20px 0 24px; }
+.avviso-hero .avviso-elenco { margin-bottom: 0; }
+.avviso-hero .avviso-intro { margin-bottom: 0; }
+
+/* Versione piccola nella sezione orari. */
+.avviso-piccolo {
+  gap: 10px;
+  margin-bottom: 28px;
+  padding: 12px 16px;
+  border-left-width: 6px;
+  font-size: .95rem;
+}
+.avviso-piccolo .avviso-icona { width: 22px; height: 22px; }
+.avviso-piccolo .avviso-titolo { margin-bottom: 0; font-size: 1.05rem; }
+.avviso-piccolo .avviso-elenco { margin: 4px 0 8px; }
+.avviso-piccolo .avviso-elenco li { margin: 4px 0; }
+.avviso-piccolo .avviso-orario { padding: 0 10px; font-size: .9rem; }
+.avviso-piccolo .avviso-nota { font-size: .9rem; }
+
+@media (max-width: 719px) {
+  .hero { padding: 36px 0 40px; }
+  .avviso-hero { margin: 16px 0 20px; padding: 12px 14px; gap: 10px; font-size: .95rem; }
+  .avviso-hero .avviso-icona { width: 22px; height: 22px; }
+  .avviso-hero .avviso-titolo { margin-bottom: 0; font-size: 1.1rem; }
+  .avviso-hero .avviso-elenco { margin-top: 4px; padding-left: 20px; }
+  .avviso-hero .avviso-elenco li { margin: 4px 0; }
+  .avviso-hero .avviso-orario { padding: 0 10px; font-size: .9rem; }
+}
 
 .sr-only {
   position: absolute;

@@ -1,9 +1,18 @@
-/* Costruisce indirizzo, orari, contatti e dati strutturati a partire da STUDIO e ORARI
-   (definiti in index.html). Il blocco BUILDER è senza DOM: lo usa anche
+/* Costruisce indirizzo, orari, contatti e dati strutturati a partire da STUDIO, ORARI
+   ed ECCEZIONI (definiti in index.html). Il blocco BUILDER è senza DOM: lo usa anche
    .strumenti/genera-statico.mjs per scrivere lo stesso risultato nell'HTML statico.
    Se lo modifichi, rilancia: node .strumenti/genera-statico.mjs */
 /*#BUILDER-INIZIO*/
-function costruisciDati(S, O, prenotaUrl) {
+function costruisciDati(S, O, prenotaUrl, E) {
+  var MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
+    "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+  var GIORNI = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
+  var formattaFasce = function (fasce) {
+    return fasce.length
+      ? fasce.map(function (f) { return f[0] + " – " + f[1]; }).join(" / ")
+      : "Chiuso";
+  };
+
   var cittaProv = S.cap + " " + S.citta + " (" + S.provincia + ")";
   var telPulito = S.telefono.replace(/\s+/g, "");
   if (telPulito.charAt(0) !== "+") { telPulito = "+39" + telPulito; }
@@ -13,10 +22,35 @@ function costruisciDati(S, O, prenotaUrl) {
   var righe = O.map(function (g) {
     return {
       giorno: g.giorno,
-      orario: g.fasce.length
-        ? g.fasce.map(function (f) { return f[0] + " – " + f[1]; }).join(" / ")
-        : "Chiuso"
+      orario: formattaFasce(g.fasce)
     };
+  });
+
+  /* Eccezioni agli orari: date ISO (AAAA-MM-GG), ordinate; fasce vuote = chiuso. */
+  var eccezioni = (E || []).slice().sort(function (a, b) {
+    return a.data < b.data ? -1 : (a.data > b.data ? 1 : 0);
+  }).map(function (e) {
+    var p = e.data.split("-");
+    var dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    return {
+      data: e.data,
+      testo: GIORNI[dt.getUTCDay()] + " " + (+p[2]) + " " + MESI[+p[1] - 1] + " " + p[0],
+      orario: formattaFasce(e.fasce),
+      fasce: e.fasce
+    };
+  });
+  var specialiOrari = [];
+  eccezioni.forEach(function (e) {
+    var fasce = e.fasce.length ? e.fasce : [["00:00", "00:00"]];
+    fasce.forEach(function (f) {
+      specialiOrari.push({
+        "@type": "OpeningHoursSpecification",
+        validFrom: e.data,
+        validThrough: e.data,
+        opens: f[0],
+        closes: f[1]
+      });
+    });
   });
 
   var specifiche = [];
@@ -79,12 +113,17 @@ function costruisciDati(S, O, prenotaUrl) {
     ]
   };
 
+  if (specialiOrari.length) {
+    ld["@graph"][1].specialOpeningHoursSpecification = specialiOrari;
+  }
+
   return {
     cittaProv: cittaProv,
     mappaHref: mappaHref,
     telHref: "tel:" + telPulito,
     mailHref: "mailto:" + S.email,
     righe: righe,
+    eccezioni: eccezioni,
     jsonLd: JSON.stringify(ld).replace(/</g, "\\u003c")
   };
 }
@@ -92,7 +131,8 @@ function costruisciDati(S, O, prenotaUrl) {
 
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var d = costruisciDati(STUDIO, ORARI, $("prenota").getAttribute("href"));
+  var d = costruisciDati(STUDIO, ORARI, $("prenota").getAttribute("href"),
+    typeof ECCEZIONI !== "undefined" ? ECCEZIONI : []);
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-studio]"), function (el) {
     el.textContent = STUDIO[el.dataset.studio];
@@ -129,6 +169,32 @@ function costruisciDati(S, O, prenotaUrl) {
   });
 
   $("dati-strutturati").textContent = d.jsonLd;
+
+  /* Avvisi «Variazioni di orario» (hero e sezione orari): scritti nell'HTML statico dallo script
+     di generazione. Qui si tolgono solo le date già passate (il giorno stesso resta visibile fino
+     a mezzanotte); quando non ne restano, l'avviso sparisce (con il suo contenitore, se vuoto).
+     Senza JavaScript restano così come sono. */
+  var adesso = new Date();
+  var oggi = adesso.getFullYear() + "-" + ("0" + (adesso.getMonth() + 1)).slice(-2) + "-" +
+    ("0" + adesso.getDate()).slice(-2);
+  Array.prototype.forEach.call(document.querySelectorAll(".avviso"), function (avviso) {
+    var rimaste = 0;
+    Array.prototype.forEach.call(avviso.querySelectorAll("li"), function (li) {
+      var t = li.querySelector("time");
+      if (t && t.getAttribute("datetime") < oggi) {
+        li.parentNode.removeChild(li);
+      } else {
+        rimaste++;
+      }
+    });
+    if (!rimaste) {
+      var contenitore = avviso.parentNode;
+      contenitore.removeChild(avviso);
+      if (contenitore.className === "wrap" && !contenitore.children.length) {
+        contenitore.parentNode.removeChild(contenitore);
+      }
+    }
+  });
 
   /* Barra «Prenota / Chiama» su schermi stretti. Il link di prenotazione è letto dal pulsante
      #prenota (mai riscritto qui); il telefono viene da STUDIO. */
