@@ -102,7 +102,7 @@ function bloccoEccezioni(eccezioni, hero) {
     hero
       ? `<section class="avviso avviso-hero" id="${id}" aria-labelledby="${id}-titolo">`
       : `<div class="avviso avviso-piccolo" id="${id}" role="group" aria-labelledby="${id}-titolo">`,
-    `  <svg class="avviso-icona" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+    `  <svg class="avviso-icona" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
     `  <div class="avviso-corpo">`,
     `    <p class="avviso-titolo" id="${id}-titolo">Variazioni di orario</p>`,
     ...(hero ? [`    <p class="avviso-intro">In queste date l'orario dello studio è diverso dal solito:</p>`] : []),
